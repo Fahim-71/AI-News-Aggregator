@@ -1,0 +1,17 @@
+{% extends "news/base.html" %}
+{% block content %}
+<div class="mx-auto" style="max-width:760px">
+  <h3 class="mb-1" style="color:var(--navy)">Ask the news</h3>
+  <p class="meta mb-3">Answers are generated from the articles currently in the database, with citations.</p>
+  <form method="post" class="mb-4">
+    {% csrf_token %}
+    <div class="input-group">
+      <input class="form-control" name="question" value="{{ question }}" placeholder="e.g. What is happening in tech today?" required>
+      <button class="btn btn-navy">Ask AI</button>
+    </div>
+  </form>
+  {% if answer %}<div class="card-news p-4" style="white-space:pre-wrap;border-left:4px solid var(--gold)">{{ answer }}</div>{% endif %}
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <a href="{% url 'article_list' %}" class="d-inline-block mt-4 meta">&larr; Back to headlines</a>
+</div>
+{% endblock %}

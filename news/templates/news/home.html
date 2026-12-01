@@ -1,0 +1,58 @@
+{% extends "news/base.html" %}
+{% block content %}
+<div class="toolbar mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search headlines..."></div>
+    <div class="col-md-2">
+      <select class="form-select" name="category">
+        <option value="">All sections</option>
+        {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c|title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="sentiment">
+        <option value="">Any tone</option>
+        <option value="positive" {% if sentiment == "positive" %}selected{% endif %}>Positive</option>
+        <option value="neutral" {% if sentiment == "neutral" %}selected{% endif %}>Neutral</option>
+        <option value="negative" {% if sentiment == "negative" %}selected{% endif %}>Negative</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-grid"><button class="btn btn-navy">Filter</button></div>
+    <div class="col-md-3 d-grid">
+      <button class="btn btn-gold" form="refresh-form">Fetch news &amp; run AI analysis</button>
+    </div>
+  </form>
+  <form id="refresh-form" method="post" action="{% url 'refresh' %}">{% csrf_token %}</form>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for a in articles %}
+  <div class="col">
+    <article class="card-news h-100 d-flex flex-column">
+      {% if a.image_url %}
+        <img src="{{ a.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      {% else %}
+        <div class="noimg">{{ a.source|default:"NEWS"|truncatechars:24|upper }}</div>
+      {% endif %}
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="meta mb-1">{{ a.source }} · {{ a.published_at|date:"M d, H:i" }}</div>
+        <h5 class="headline mb-2"><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a></h5>
+        {% if a.ai_summary %}
+          <p class="summary-box mb-3">{{ a.ai_summary }}</p>
+          <div class="mt-auto">
+            <span class="chip chip-cat">{{ a.ai_category }}</span>
+            <span class="chip chip-{{ a.ai_sentiment }}">{{ a.ai_sentiment }}</span>
+            {% for t in a.ai_topics %}<span class="chip chip-topic">#{{ t }}</span>{% endfor %}
+          </div>
+        {% else %}
+          <p class="meta mb-3">{{ a.content|truncatechars:160 }}</p>
+          <div class="mt-auto"><span class="chip chip-neutral">Awaiting AI analysis</span></div>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+  {% empty %}
+  <p class="text-muted">No articles yet. Click "Fetch news &amp; run AI analysis".</p>
+  {% endfor %}
+</div>
+{% endblock %}
